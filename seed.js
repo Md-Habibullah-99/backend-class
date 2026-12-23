@@ -1,71 +1,28 @@
-
+import 'dotenv/config';
 import mongoose from 'mongoose';
-import dotenv from 'dotenv';
-import Book from './models/Book.js';
+import connectDB from './config/db.js';
+import User from './models/User.js';
+import Product from './models/Product.js';
+import Order from './models/Order.js';
 
-dotenv.config();
+await connectDB();
 
-const sampleBooks = [
-    {
-        title: "The Great Gatsby",
-        author: "F. Scott Fitzgerald",
-        price: 12.99,
-        description: "A classic American novel set in the Jazz Age.",
-        stock: 15,
-        cover: "https://example.com/gatsby.jpg"
-    },
-    {
-        title: "To Kill a Mockingbird",
-        author: "Harper Lee",
-        price: 14.99,
-        description: "A powerful story about racial injustice and childhood.",
-        stock: 20,
-        cover: "https://example.com/mockingbird.jpg"
-    },
-    {
-        title: "1984",
-        author: "George Orwell",
-        price: 13.50,
-        description: "A dystopian novel about totalitarianism.",
-        stock: 10,
-        cover: "https://example.com/1984.jpg"
-    },
-    {
-        title: "Pride and Prejudice",
-        author: "Jane Austen",
-        price: 11.99,
-        description: "A romantic novel about manners and marriage.",
-        stock: 25,
-        cover: "https://example.com/pride.jpg"
-    },
-    {
-        title: "The Catcher in the Rye",
-        author: "J.D. Salinger",
-        price: 10.99,
-        description: "A coming-of-age story about teenage angst.",
-        stock: 18,
-        cover: "https://example.com/catcher.jpg"
-    }
-];
+await Order.deleteMany();
+await User.deleteMany();
+await Product.deleteMany();
 
-const seedDatabase = async () => {
-    try {
-        await mongoose.connect(process.env.MONGODB_URI);
-        console.log('Connected to MongoDB');
+await User.create([
+  { name: 'Admin', email: 'admin@gadgetstore.local', password: 'admin123', role: 'admin' },
+  { name: 'Alice', email: 'alice@example.com', password: 'alice123' },
+]);
 
-        // Clear existing books
-        await Book.deleteMany({});
-        console.log('Cleared existing books');
+await Product.create([
+  { name: 'Wireless Mouse', brand: 'Logi', price: 19.99, stock: 40, description: 'Small silent mouse' },
+  { name: 'Mechanical Keyboard', brand: 'KeyPro', price: 74.5, stock: 18, description: 'Keyboard with backlight' },
+  { name: 'Bluetooth Speaker', brand: 'Sonar', price: 39.99, stock: 25, description: 'Waterproof speaker' },
+  { name: 'Smart Watch', brand: 'Pulse', price: 129.99, stock: 15, description: 'Tracks heart rate and sleep' },
+  { name: 'USB-C Hub', brand: 'PortMax', price: 29.99, stock: 35, description: 'HDMI and USB ports' },
+]);
 
-        // Insert sample books
-        await Book.insertMany(sampleBooks);
-        console.log('Sample books inserted successfully');
-
-        process.exit(0);
-    } catch (error) {
-        console.error('Error seeding database:', error);
-        process.exit(1);
-    }
-};
-
-seedDatabase();
+console.log('Sample data added');
+await mongoose.disconnect();

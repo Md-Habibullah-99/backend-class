@@ -1,40 +1,28 @@
+import 'dotenv/config';
 import express from 'express';
-import mongoose from 'mongoose';
-import cors from 'cors';
-import dotenv from 'dotenv';
-import bookRoutes from './routes/bookRoutes.js';
-
-dotenv.config();
+import connectDB from './config/db.js';
+import authRoutes from './routes/authRoutes.js';
+import productRoutes from './routes/productRoutes.js';
+import orderRoutes from './routes/orderRoutes.js';
+import errorHandler from './middleware/errorHandler.js';
 
 const app = express();
-const PORT = process.env.PORT || 3000;
-const MONGODB_URI = process.env.MONGODB_URI;
+const PORT = process.env.PORT || 5000;
 
-if (!MONGODB_URI) {
-    console.error('Missing MONGODB_URI. Add it to the .env file before starting the server.');
-    process.exit(1);
-}
-
-app.use(cors());
 app.use(express.json());
 
-app.get('/', (req, res) => {
-    res.send('BookStore API is running');
+app.get('/', (req, res) => res.send('GadgetStore API is running'));
+app.use('/api/auth', authRoutes);
+app.use('/api/products', productRoutes);
+app.use('/api/orders', orderRoutes);
+
+app.use(errorHandler);
+
+await connectDB();
+app.listen(PORT, (error) => {
+  if (error) {
+    console.log('Server could not start:', error.message);
+    process.exit(1);
+  }
+  console.log(`Server running on http://localhost:${PORT}`);
 });
-
-// all book routes live under /api/books (see routes/bookRoutes.js)
-app.use('/api/books', bookRoutes);
-
-// connect to MongoDB first, THEN start the server
-mongoose
-    .connect(MONGODB_URI)
-    .then(() => {
-        console.log('MongoDB connected');
-        app.listen(PORT, () => {
-            console.log(`Server running on http://localhost:${PORT}`);
-        });
-    })
-    .catch((error) => {
-        console.error('MongoDB connection failed:', error.message);
-        process.exit(1);
-    });
